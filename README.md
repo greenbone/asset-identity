@@ -277,12 +277,16 @@ See the [public header](include/gvm_asset_identity.h) and [C contract](docs/spec
 Build the library image with Docker:
 
 ```sh
-docker build -f .docker/Dockerfile -t asset-identity .
+version=$(git describe --tags --abbrev=0 --match 'v[0-9]*')
+docker build --build-arg VERSION="${version#v}" \
+    -f .docker/Dockerfile -t asset-identity .
 ```
 
 The image stores the library, header, and pkg-config file under `/install/usr/local`.
 A consuming image can copy `/install/` into `/` during its build.
 Consumers need GLib during build and runtime.
+The library builds on Debian Bookworm for use in older Debian images.
+Supply `VERSION` because the Docker build excludes Git metadata.
 
 The container workflow uses Greenbone's shared build and push workflow.
 It publishes `ghcr.io/greenbone/asset-identity` on main branch and version tag pushes.
