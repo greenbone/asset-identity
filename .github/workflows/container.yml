@@ -20,6 +20,9 @@ on:
         description: "The ref to build a container image from. For example a tag v1.0.0."
         required: true
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.ref-name || github.ref }}
   cancel-in-progress: true
@@ -48,7 +51,10 @@ jobs:
     if: ${{ github.repository == 'greenbone/asset-identity' }}
     needs: prepare
     name: Build and Push Container Images (stable)
-    uses: greenbone/workflows/.github/workflows/container-build-push-gea.yml@main
+    permissions:
+      contents: read
+      packages: write
+    uses: greenbone/workflows/.github/workflows/container-build-push-gea.yml@b01bc0c78d1a53049ea98cc3e33bde9cb4fea5f1 # main
     with:
       ref: ${{ inputs.ref-name }}
       ref-name: ${{ inputs.ref-name }}
