@@ -2,9 +2,10 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 
-FROM golang:1.27.5-trixie AS builder
+FROM golang:1.27.5-bookworm AS builder
 
 ARG DEBIAN_FRONTEND=noninteractive
+ARG VERSION
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
@@ -17,7 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY . /source
 WORKDIR /source
 
-RUN make install PREFIX=/usr/local DESTDIR=/install
+RUN test -n "$VERSION" \
+    && make install VERSION="$VERSION" PREFIX=/usr/local DESTDIR=/install
 
 FROM busybox:stable
 

@@ -34,23 +34,23 @@ jobs:
     name: Prepare release version and source
     # Release manually or after merging a PR carrying a release label.
     if: |
-      ( github.event_name == 'workflow_dispatch') || (
-        ( contains(github.event.pull_request.labels.*.name, 'alpha release') ||
-          contains(github.event.pull_request.labels.*.name, 'rc release') ||
-          contains(github.event.pull_request.labels.*.name, 'patch release') ||
-          contains(github.event.pull_request.labels.*.name, 'minor release') ||
-          contains(github.event.pull_request.labels.*.name, 'major release')) &&
-          github.event.pull_request.merged == true )
+      github.ref == 'refs/heads/main' && (
+        github.event_name == 'workflow_dispatch' || (
+          ( contains(github.event.pull_request.labels.*.name, 'alpha release') ||
+            contains(github.event.pull_request.labels.*.name, 'rc release') ||
+            contains(github.event.pull_request.labels.*.name, 'patch release') ||
+            contains(github.event.pull_request.labels.*.name, 'minor release') ||
+            contains(github.event.pull_request.labels.*.name, 'major release')) &&
+            github.event.pull_request.merged == true )
+      )
     runs-on: "ubuntu-latest"
     outputs:
-      release-sha: ${{ steps.source.outputs.sha }}
-      release-ref: ${{ steps.release-type.outputs.release-ref }}
       last-release-version: ${{ steps.release-version.outputs.last-release-version }}
       release-version: ${{ steps.release-version.outputs.release-version }}
     steps:
       - name: Selecting the Release type
         id: release-type
-        uses: greenbone/actions/release-type@v3
+        uses: greenbone/actions/release-type@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
         with:
           release-type-input: ${{ inputs.release-type }}
       - name: Checkout code
@@ -58,18 +58,14 @@ jobs:
         with:
           fetch-depth: 0 # for conventional commits and getting all git tags
           persist-credentials: false
-          ref: ${{ steps.release-type.outputs.release-ref }}
+          ref: ${{ github.sha }}
       - name: Determine release version
         id: release-version
-        uses: greenbone/actions/release-version@v3
+        uses: greenbone/actions/release-version@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
         with:
           release-type: ${{ steps.release-type.outputs.release-type }}
           release-version: ${{ inputs.release-version }}
           versioning-scheme: "semver"
-      - name: Pin the source commit
-        id: source
-        shell: bash
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build-binaries:
     name: Build binary artifacts (${{ matrix.arch }})
@@ -97,7 +93,7 @@ jobs:
           apt-get install -y --no-install-recommends git ca-certificates curl gcc g++ libc6-dev libglib2.0-dev cmake make pkg-config file binutils
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.prepare-release.outputs.release-sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Allow Git access to the container-mounted checkout
         run: |
@@ -160,12 +156,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.prepare-release.outputs.release-ref }}
+          ref: main
           fetch-depth: 0
           persist-credentials: false
       - name: Verify release branch matches the built source
         env:
-          RELEASE_SHA: ${{ needs.prepare-release.outputs.release-sha }}
+          RELEASE_SHA: ${{ github.sha }}
         run: |
           git symbolic-ref --quiet HEAD
           if [ "$(git rev-parse HEAD)" != "$RELEASE_SHA" ]; then
@@ -185,7 +181,7 @@ jobs:
           test -s "release-assets/asset-identity-$RELEASE_VERSION-amd64.tar.gz"
           test -s "release-assets/asset-identity-$RELEASE_VERSION-arm64.tar.gz"
       - name: Install git-cliff
-        uses: greenbone/actions/uv@v3
+        uses: greenbone/actions/uv@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
         with:
           install: git-cliff
       - name: Determine changelog
@@ -206,14 +202,14 @@ jobs:
           git-cliff -v --strip header -o /tmp/changelog.md "${args[@]}"
       - name: Release with release action
         id: release
-        uses: greenbone/actions/release@v3
+        uses: greenbone/actions/release@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
         with:
           github-user: ${{ secrets.GREENBONE_BOT }}
           github-user-mail: ${{ secrets.GREENBONE_BOT_MAIL }}
           github-user-token: ${{ secrets.GREENBONE_BOT_TOKEN }}
           release-version: ${{ needs.prepare-release.outputs.release-version }}
           changelog: /tmp/changelog.md
-          ref: ${{ needs.prepare-release.outputs.release-ref }}
+          ref: main
           versioning-scheme: "semver"
           sign-release-files: "false"
           admin-bypass: "false"
@@ -232,7 +228,7 @@ jobs:
             "release-assets/asset-identity-$RELEASE_VERSION-amd64.tar.gz" \
             "release-assets/asset-identity-$RELEASE_VERSION-arm64.tar.gz"
       - name: Set up release signing tools
-        uses: greenbone/actions/setup-pontos@v3
+        uses: greenbone/actions/setup-pontos@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
       - name: Sign release files
         env:
           GITHUB_TOKEN: ${{ secrets.GREENBONE_BOT_TOKEN }}

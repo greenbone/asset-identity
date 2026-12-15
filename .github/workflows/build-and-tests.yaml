@@ -93,7 +93,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libglib2.0-dev pkg-config
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
         with:
           version: v2.15.0
           install-mode: goinstall
@@ -132,7 +132,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: greenbone/actions/uv@v3
+      - uses: greenbone/actions/uv@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
         with:
           install: gersemi
       - name: Check CMake format

@@ -20,20 +20,48 @@ on:
         description: "The ref to build a container image from. For example a tag v1.0.0."
         required: true
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.ref-name || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  prepare:
+    if: ${{ github.repository == 'greenbone/asset-identity' }}
+    name: Determine package version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref-name || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the nearest release tag
+        id: version
+        shell: bash
+        run: |
+          version=$(git describe --tags --abbrev=0 --match 'v[0-9]*')
+          echo "version=${version#v}" >> "$GITHUB_OUTPUT"
+
   build:
     if: ${{ github.repository == 'greenbone/asset-identity' }}
+    needs: prepare
     name: Build and Push Container Images (stable)
-    uses: greenbone/workflows/.github/workflows/container-build-push-gea.yml@main
+    permissions:
+      contents: read
+      packages: write
+    uses: greenbone/workflows/.github/workflows/container-build-push-gea.yml@b01bc0c78d1a53049ea98cc3e33bde9cb4fea5f1 # main
     with:
       ref: ${{ inputs.ref-name }}
       ref-name: ${{ inputs.ref-name }}
       name: stable
       dockerfile: .docker/Dockerfile
+      build-args: |
+        VERSION=${{ needs.prepare.outputs.version }}
       labels: |
         org.opencontainers.image.vendor=Greenbone
         org.opencontainers.image.base.name=busybox:stable
