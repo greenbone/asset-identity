@@ -50,7 +50,7 @@ jobs:
     steps:
       - name: Selecting the Release type
         id: release-type
-        uses: greenbone/actions/release-type@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
+        uses: greenbone/actions/release-type@bb53b76e2ec02c7056664b1727e11cca92cc626d # v3
         with:
           release-type-input: ${{ inputs.release-type }}
       - name: Checkout code
@@ -61,7 +61,7 @@ jobs:
           ref: ${{ github.sha }}
       - name: Determine release version
         id: release-version
-        uses: greenbone/actions/release-version@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
+        uses: greenbone/actions/release-version@bb53b76e2ec02c7056664b1727e11cca92cc626d # v3
         with:
           release-type: ${{ steps.release-type.outputs.release-type }}
           release-version: ${{ inputs.release-version }}
@@ -181,7 +181,7 @@ jobs:
           test -s "release-assets/asset-identity-$RELEASE_VERSION-amd64.tar.gz"
           test -s "release-assets/asset-identity-$RELEASE_VERSION-arm64.tar.gz"
       - name: Install git-cliff
-        uses: greenbone/actions/uv@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
+        uses: greenbone/actions/uv@bb53b76e2ec02c7056664b1727e11cca92cc626d # v3
         with:
           install: git-cliff
       - name: Determine changelog
@@ -202,7 +202,7 @@ jobs:
           git-cliff -v --strip header -o /tmp/changelog.md "${args[@]}"
       - name: Release with release action
         id: release
-        uses: greenbone/actions/release@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
+        uses: greenbone/actions/release@bb53b76e2ec02c7056664b1727e11cca92cc626d # v3
         with:
           github-user: ${{ secrets.GREENBONE_BOT }}
           github-user-mail: ${{ secrets.GREENBONE_BOT_MAIL }}
@@ -228,7 +228,7 @@ jobs:
             "release-assets/asset-identity-$RELEASE_VERSION-amd64.tar.gz" \
             "release-assets/asset-identity-$RELEASE_VERSION-arm64.tar.gz"
       - name: Set up release signing tools
-        uses: greenbone/actions/setup-pontos@c4d699b2609de8ca3c95b8b13f1744d3f401f3e7 # v3
+        uses: greenbone/actions/setup-pontos@bb53b76e2ec02c7056664b1727e11cca92cc626d # v3
       - name: Sign release files
         env:
           GITHUB_TOKEN: ${{ secrets.GREENBONE_BOT_TOKEN }}
